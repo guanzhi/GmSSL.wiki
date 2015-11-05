@@ -39,5 +39,5 @@ $ gmssl ecparam -genkey -name sm2p256v1 -out sm2key.pem
 如果用户希望在其他支持椭圆曲线密码(但不支持SM2推荐域参数)的密码库或应用中使用这条曲线，可以通过`ecparam`命令将该域参数导出为标准的PEM格式文件，并导入到目标应用中。
 
 ``` bash
-gmssl ecparam -name sm2p256v1 -param_enc explicit -out sm2p256v1.pem
+$ gmssl ecparam -name sm2p256v1 -param_enc explicit -out sm2p256v1.pem
 ```
