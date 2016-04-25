@@ -41,3 +41,16 @@ $ gmssl ecparam -genkey -name sm2p256v1 -out sm2key.pem
 ``` bash
 $ gmssl ecparam -name sm2p256v1 -param_enc explicit -out sm2p256v1.pem
 ```
+
+## SM2测试椭圆曲线域参数
+
+SM2标准文本中提供了四个测试用椭圆曲线域参数：
+
+* 192比特素数域椭圆曲线域参数（sm2p192test)
+* 256比特素数域椭圆曲线域参数（sm2p256test)
+* 193比特二进制域椭圆曲线域参数 (sm2b193test)
+* 257比特二进制域椭圆曲线域参数 (sm2b257test)
+
+`crypto/sm2/sm2test.c`中提供了这四个参数的定义及生成`EC_GROUP`对象的代码，应用如果希望使用上述四个参数，可以直接从`sm2test.c`测试文件中复制相应代码。
+
+
