@@ -15,63 +15,6 @@ SM2公钥加密适用于加密长度较短的数据，如会话密钥和消息�
 
 GmSSL提供了SM2公钥加密的实现。应用应优先通过EVP API调用SM2公钥加密的功能，具体接口使用方法请参考手册页中的`EVP_PKEY_encrypt(3)`、`EVP_PKEY_decrypt(3)`等相关函数。
 
-下面给出通过EVP API调用SM2公钥加密的例子：
-
-``` c
-#include <stdio.h>
-#include <string.h>
-#include <strings.h>
-#include <openssl/ec.h>
-#include <openssl/evp.h>
-#include <openssl/objects.h>
-
-int main(int argc, char **argv)
-{
-	EC_KEY *ec_key = NULL;
-	EVP_PKEY *pkey = NULL;
-	EVP_PKEY_CTX *ctx = NULL;
-	char *msg = "Hello world!";
-	unsigned char ptbuf[256];
-	unsigned char ctbuf[256];
-	size_t ptlen, ctlen, i;
-
-	/* 生成 SM2 EVP_PKEY 对象 */
-	ec_key = EC_KEY_new_by_curve_name(NID_sm2p256v1);
-	pkey = EVP_PKEY_new();
-	EC_KEY_generate_key(ec_key);
-	EVP_PKEY_set1_SM2(pkey, ec_key);
-
-	ctx = EVP_PKEY_CTX_new(pkey, NULL);
-	
-	/* 加密 */
-	EVP_PKEY_encrypt_init(ctx);
-	ctlen = sizeof(ctbuf);
-	bzero(ctbuf, ctlen);
-	EVP_PKEY_encrypt(ctx, ctbuf, &ctlen, (unsigned char *)msg, strlen(msg) + 1);
-	
-	printf("encrypted message (%zu bytes) : ", ctlen);
-	for (i = 0; i < ctlen; i++) {
-		printf("%02x", ctbuf[i]);
-	}
-	printf("\n");
-
-	/* 解密 */
-	EVP_PKEY_decrypt_init(ctx);
-	ptlen = sizeof(ptbuf);
-	bzero(ptbuf, ptlen);
-	if (!EVP_PKEY_decrypt(ctx, ptbuf, &ptlen, ctbuf, ctlen)) {
-		fprintf(stderr, "sm2 decrypt failed.\n");
-	}
-
-	printf("decrypted message : %s\n", ptbuf);
-
-	EVP_PKEY_free(pkey);
-	EC_KEY_free(ec_key);
-	EVP_PKEY_CTX_free(ctx);
-	return 0;
-}
-```
-
 ### 密文编码问题
 
 SM2密文由C1、C2、C3三部分构成，如何对SM2密文进行编码在已经公布的两个标准中有所不同，在早期公布的《SM2椭圆曲线公钥密码算法 第4部分：公钥加密算法》中，SM2密文中的三部分依次输出，没有采用如Tag-Length-Value形式的编码，我们称其为Plain编码。在之后公布的GM/T国标中，SM2密文采用ASN.1/DER方式编码。
@@ -91,30 +34,6 @@ SM2标准中给出了一个推荐的256比特的素数域椭圆曲线域参数�
 
 ``` bash
 $ gmssl ecparam -text -noout -name sm2p256v1 -param_enc explicit
-Field Type: prime-field
-Prime:
-    00:ff:ff:ff:fe:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:
-    ff:ff:ff:ff:ff:ff:00:00:00:00:ff:ff:ff:ff:ff:
-    ff:ff:ff
-A:   
-    00:ff:ff:ff:fe:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:
-    ff:ff:ff:ff:ff:ff:00:00:00:00:ff:ff:ff:ff:ff:
-    ff:ff:fc
-B:   
-    28:e9:fa:9e:9d:9f:5e:34:4d:5a:9e:4b:cf:65:09:
-    a7:f3:97:89:f5:15:ab:8f:92:dd:bc:bd:41:4d:94:
-    0e:93
-Generator (uncompressed):
-    04:32:c4:ae:2c:1f:19:81:19:5f:99:04:46:6a:39:
-    c9:94:8f:e3:0b:bf:f2:66:0b:e1:71:5a:45:89:33:
-    4c:74:c7:bc:37:36:a2:f4:f6:77:9c:59:bd:ce:e3:
-    6b:69:21:53:d0:a9:87:7c:c6:2a:47:40:02:df:32:
-    e5:21:39:f0:a0
-Order: 
-    00:ff:ff:ff:fe:ff:ff:ff:ff:ff:ff:ff:ff:ff:ff:
-    ff:ff:72:03:df:6b:21:c6:05:2b:53:bb:f4:09:39:
-    d5:41:23
-Cofactor:  1 (0x1)
 ```
 
 通过`ecparam`命令可以生成该域参数上的SM2公私钥对。注意，SM2公私要钥对就是标准的椭圆曲线公私要钥对，即可以用于SM2数字签名、密钥交换和公钥加密，也可以用于ECDSA数字签名、ECDH密钥交换和ECIES公钥加密。生成密钥对的命令如下：
