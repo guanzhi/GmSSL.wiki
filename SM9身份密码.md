@@ -2,7 +2,7 @@ SM9是基于身份的密码，在国密SSL VPN规范中采用了基于SM9的密�
 
 ## SM9的椭圆曲线参数 `sm9s256t1`
 
-这里GmSSL给出一个具备128位安全性的测试用SM9椭圆曲线参数参数`sm9s256t1`，其中椭圆曲线 E: y^2 = x^3 + ax + b 定义在素数域F_p上，点G=(x,y)是曲线E上阶为n的点，p, n为素数。SM9参数(p, a, b, n, x, y)的定义如下：
+这里GmSSL给出一个具备128位安全性的测试用SM9椭圆曲线参数参数`sm9s256t1`，其中椭圆曲线 E: y^2 = x^3 + ax + b 定义在素数域F_p上，点G=(x,y)是曲线E上阶为n的点，p, n为素数。SM9参数(p, a, b, x, y, n)的16进制值如下：
 
 ```
 p = ab64be0955a39254a6cfe231531c02ebc0cd4c307800c7eb49fabcc179174e0400365f7280d166bf67839bba4047bab1212f2966d3045dcfc08d83d57fb7d01b6f958e077caeba969057287a8ea75c93660747c68c32af9c874bfd87d1a40c9aa709813930f3e7d7d794874146eceb73a14cfc41cfad0007fc30ead26f938349a017115a506c49dfb78002ccffaed045b39bc8970756c275d484f60dc7ba609f8dfe7142f8dfac81cc53a6bd67e1dcc18f35aad88a94ee40dd90934a282203cb
